@@ -3,29 +3,34 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Owal Stock">
 <link rel="apple-touch-icon" href="icon.png"><title>Owal Stock</title>
 <style>
-:root{color-scheme:light dark;--bg:#eef6f6;--card:#fff;--ink:#14343b;--line:#cfe0e1;--ac:#08706f}
-@media(prefers-color-scheme:dark){:root{--bg:#0e2025;--card:#172d33;--ink:#e6f4f3;--line:#2c474e;--ac:#0b8583}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:760px;margin:auto;padding:14px}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
-.p,[aria-pressed=true]{background:var(--ac);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.item{padding:0;overflow:hidden;text-align:left}.item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.item div{padding:8px}
-.box{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px}.box b{float:right}.item button{border:0;border-radius:0;width:100%;text-align:left;padding:0}.item .p{text-align:center;padding:10px}
+body{margin:0;background:#f4f6f3;color:#17201a;font:16px system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+main{max-width:760px;margin:auto;padding:18px 14px 110px}
+input,select,button{font:inherit;color:#17201a;background:#fff;border:1px solid #e1e5df;border-radius:12px;padding:12px;max-width:100%}
+button{background:#edf2ec;border:0;color:#234b35;font-weight:600}.p{background:#234b35;color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}header small{color:#7b847d;letter-spacing:2px;font-weight:700}h1{margin:2px 0;font-size:30px}
+.cards,.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.box{background:#fff;border:1px solid #e6e9e4;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 3px 12px #0000000a}
+.cards .box,.grid .box{margin:0;min-width:0}.box small{color:#7b847d;display:block}.box b.n{display:block;font-size:25px;margin:8px 0;overflow-wrap:anywhere}
+.dark,.blue{background:#1f3a2b;color:#fff}.blue{background:#324b57}.dark small,.blue small{color:#cdd8d2}
+.item{padding:12px}.item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}.item button{margin-top:8px;width:100%;padding:10px 4px}
+.pill{display:inline-block;border-radius:20px;padding:4px 12px;margin:8px 0;font-size:13px;font-weight:700;background:#edf2ec;color:#234b35}.sold{background:#fbe9e7;color:#a4443d}.reserved{background:#fdf1da;color:#8a5a00}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #edefeb}th{font-size:12px;color:#7b847d}
+#search{width:100%;margin-bottom:10px}
 label{display:block;margin-bottom:8px}label>input,label>select{display:block;width:100%}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(420px,94vw)}
+dialog{border:0;background:#f4f6f3;border-radius:18px;width:min(420px,94vw)}.row{display:flex;gap:8px;flex-wrap:wrap}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#17201a;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;color:#c9d1cb;font-size:12px;padding:8px 0;white-space:pre-line}nav button[aria-pressed=true]{background:#2b3d32;color:#fff}
 </style></head><body><main>
-<h2>Owal Stock</h2><p id="msg" role="status"></p>
+<p id="msg" role="status"></p>
 <form id="login" hidden><label>Correo<input id="email" type="email" required></label><label>Contraseña<input id="pass" type="password" required></label><button class="p">Entrar</button></form>
-<div id="app" hidden>
-<div class="row" id="tabs"><button data-t="inv" aria-pressed="true">Inventario</button><button data-t="ven">Ventas</button><button data-t="res">Resumen</button><button data-t="com">Compras</button></div>
-<section id="inv"><div class="box" id="count"></div><div class="row"><button class="p" id="add">Agregar termo</button><select id="filtro"><option value="">Todos</option><option value="available">Disponible</option><option value="reserved">Apartado</option><option value="sold">Vendido</option></select></div><div class="grid" id="list"></div></section>
-<section id="ven" hidden><div id="vtot"></div><h3>Historial de ventas</h3><div id="hist"></div></section>
-<section id="res" hidden><label>Mes (vacío = todo)<input type="month" id="month"></label><div id="tot"></div><div class="row"><button id="mov">Registrar gasto o retiro</button></div><div id="movs"></div></section>
-<section id="com" hidden><div class="box"><label>Nombre<input id="cn"></label><label>Color<input id="cc"></label><label>Capacidad<input id="ck" placeholder="32 oz"></label><label>Foto<input id="cf" type="file" accept="image/*"></label><label>Cantidad<input id="cq" type="number" min="1" max="100" value="1"></label><label>Costo por termo<input id="co" type="number" step="any" min="0"></label><label>Precio de venta<input id="cp" type="number" step="any" min="0"></label><label>Fecha de compra<input id="cd" type="date"></label><p id="cerr"></p><button class="p" id="buy">Registrar compra</button></div><div id="buys"></div></section>
-</div></main>
+<div id="app" hidden><header><div><small id="eye"></small><h1 id="h"></h1></div><button id="act"></button></header>
+<section id="res"><label>Mes (vacío = todo)<input type="month" id="month"></label><div id="tot"></div></section>
+<section id="inv" hidden><div id="stock"></div><input id="search" placeholder="Buscar por nombre, color o capacidad…"><select id="filtro"><option value="">Todos los estados</option><option value="available">Disponible</option><option value="reserved">Apartado</option><option value="sold">Vendido</option></select><p></p><div class="grid" id="list"></div></section>
+<section id="com" hidden></section><section id="ven" hidden></section>
+<section id="fin" hidden><div id="bal"></div><p><button id="mov">Registrar gasto, retiro o depósito</button></p><div id="movs"></div></section>
+<nav id="tabs"></nav></div></main>
+<dialog id="cdlg"><h3>Registrar compra</h3><label>Nombre<input id="cn"></label><label>Color<input id="cc"></label><label>Capacidad<input id="ck" placeholder="32 oz"></label><label>Foto<input id="cf" type="file" accept="image/*"></label><label>Cantidad<input id="cq" type="number" min="1" max="100" value="1"></label><label>Costo por termo<input id="co" type="number" step="any" min="0"></label><label>Precio de venta<input id="cp" type="number" step="any" min="0"></label><label>Fecha<input id="cd" type="date"></label><label>Proveedor<input id="cs"></label><label>Quién registra<select id="cw"><option>Elías</option><option>Yuli</option></select></label><p id="cerr"></p><div class="row"><button class="p" id="buy">Guardar</button><button id="cclose">Cancelar</button></div></dialog>
 <dialog id="dlg"><label>Nombre<input id="name"></label><label>Color<input id="color"></label><label>Capacidad<input id="cap" placeholder="32 oz"></label><label>Foto<input id="file" type="file" accept="image/*"></label>
 <label>Costo<input id="cost" type="number" step="any" min="0" inputmode="decimal"></label><label>Precio<input id="price" type="number" step="any" min="0" inputmode="decimal"></label>
 <label>Estado<select id="st"><option value="available">Disponible</option><option value="reserved">Apartado</option><option value="sold">Vendido</option></select></label>
@@ -38,30 +43,36 @@ const db=supabase.createClient('https://lcfxojqsnzbsoxqwpbwu.supabase.co','sb_pu
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>'$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:2});
 const ES={available:'🟢 Disponible',reserved:'🟠 Apartado',sold:'🔴 Vendido',cash:'Efectivo',transfer:'Transferencia',expense:'Gasto',withdrawal:'Retiro',deposit:'Depósito',adjustment:'Ajuste'};
-let P=[],S=[],M=[],cur=null,on=false;
+let P=[],S=[],M=[],C=[],cur=null,on=false,view='res';
 const ok=r=>{if(r.error)throw r.error;return r.data};
+const day=d=>d?new Date(d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'—';
+const ym=d=>{if(!d)return'';const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+const sum=(a,k)=>a.reduce((t,x)=>t+Number(x[k]),0);
+const cards=a=>'<div class="cards">'+a.map(([n,v,h,c])=>`<div class="box ${c||''}"><small>${n}</small><b class="n">${v}</b><small>${h||''}</small></div>`).join('')+'</div>';
+const table=(h,r)=>`<div class="box wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const pname=id=>{const p=P.find(x=>x.id===id)||{};return esc(p.name)+' <span style="color:#7b847d">'+esc(p.capacity)+'</span>'};
+const NAV={res:['▦','Resumen','PANEL GENERAL','↻ Actualizar'],inv:['◫','Inventario','PRODUCTOS','+ Nuevo producto'],com:['🛒','Compras','REGISTRO DE INVENTARIO','+ Registrar compra'],ven:['↗','Ventas','HISTORIAL','↻ Actualizar'],fin:['$','Finanzas','DINERO','↻ Actualizar']};
 async function load(){
- try{[P,S,M]=(await Promise.all([db.from('products').select('*').order('name'),db.from('sales').select('*').order('sold_at',{ascending:false}),db.from('cash_movements').select('*').order('movement_date',{ascending:false})])).map(ok);$('msg').textContent=P.length?'':'Si no ves termos, falta dar permiso a esta cuenta.';render()}
+ try{[P,S,M,C]=(await Promise.all([db.from('products').select('*').order('name'),db.from('sales').select('*').order('sold_at',{ascending:false}),db.from('cash_movements').select('*').order('movement_date',{ascending:false}),db.from('purchases').select('*').order('purchased_at',{ascending:false,nullsFirst:false})])).map(ok);$('msg').textContent='';render()}
  catch(e){$('msg').textContent='No se pudo cargar: '+e.message}
 }
-const day=d=>new Date(d).toLocaleDateString('es-MX');
-const ym=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
-const boxes=a=>a.map(([n,v])=>`<div class="box">${n}<b>${v}</b></div>`).join('');
-const sum=(a,k)=>a.reduce((t,x)=>t+Number(x[k]),0);
-const title=p=>esc([p.name,p.color,p.capacity].filter(Boolean).join(' · '));
 function render(){
- const n=k=>P.filter(p=>p.status===k).length;
- $('count').innerHTML=`Total: ${P.length} · Vendidos: ${n('sold')} · Disponibles: ${n('available')} · Apartados: ${n('reserved')}`;
- $('list').innerHTML=P.filter(p=>!$('filtro').value||p.status===$('filtro').value).map(p=>`<div class="box item" style="padding:0"><button data-id="${p.id}">${p.photo_url?`<img loading="lazy" src="${esc(p.photo_url)}" alt="">`:''}<div><b style="float:none">${esc(p.name)}</b><br>${esc([p.color,p.capacity].filter(Boolean).join(' · '))}<br>Costo ${money(p.purchase_cost)}<br>Precio ${money(p.sale_price)}<br>${ES[p.status]}</div></button>${p.status!=='sold'?`<button class="p" data-sell="${p.id}">Registrar venta</button>`:''}</div>`).join('');
- $('vtot').innerHTML=boxes([['Productos vendidos',S.length],['Ingresos totales',money(sum(S,'sale_price'))],['Ganancias',money(sum(S,'profit'))]]);
- $('hist').innerHTML=S.map(s=>{const p=P.find(x=>x.id===s.product_id)||{};return`<div class="box">${title(p)}<b>${money(s.sale_price)}</b><br><small>${day(s.sold_at)}, ${esc(s.seller)}, ${ES[s.payment_method]}, ganancia ${money(s.profit)}</small></div>`}).join('');
- const m=$('month').value,f=(a,k)=>a.filter(x=>!m||ym(x[k])===m),V=f(S,'sold_at'),by=k=>V.filter(x=>x.payment_method===k);
- const bal=k=>sum(S.filter(x=>x.payment_method===k),'sale_price')+M.filter(x=>x.payment_method===k).reduce((t,x)=>t+(['expense','withdrawal'].includes(x.movement_type)?-1:1)*x.amount,0);
- $('tot').innerHTML=boxes([['Vendidos',V.length],['Disponibles hoy',n('available')],['Inversión',money(sum(f(P,'created_at'),'purchase_cost'))],['Ingresos',money(sum(V,'sale_price'))],['Ganancias',money(sum(V,'profit'))],['Cobrado en efectivo',money(sum(by('cash'),'sale_price'))],['Cobrado en transferencia',money(sum(by('transfer'),'sale_price'))],['Ganancia en efectivo',money(sum(by('cash'),'profit'))],['Ganancia en transferencia',money(sum(by('transfer'),'profit'))],['Saldo actual en efectivo',money(bal('cash'))],['Saldo actual en transferencia',money(bal('transfer'))]]);
- $('movs').innerHTML=f(M,'movement_date').map(x=>`<div class="box">${ES[x.movement_type]}: ${esc(x.description)}<b>${money(x.amount)}</b><br><small>${day(x.movement_date)}, ${ES[x.payment_method]}</small></div>`).join('');
- const g={};for(const p of P){const k=[day(p.created_at),title(p),p.purchase_cost].join('|');(g[k]??=[]).push(p)}
- $('buys').innerHTML='<h3>Historial de compras</h3>'+Object.values(g).sort((a,b)=>b[0].created_at.localeCompare(a[0].created_at)).map(a=>`<div class="box">${a.length} × ${title(a[0])}<b>${money(sum(a,'purchase_cost'))}</b><br><small>${day(a[0].created_at)}</small></div>`).join('');
+ const stock=P.filter(p=>p.status!=='sold'),m=$('month').value,f=(a,k)=>a.filter(x=>!m||ym(x[k])===m),V=f(S,'sold_at');
+ const cost=a=>sum(a,'purchase_cost'),inc=a=>sum(a,'sale_price'),pay=k=>inc(V.filter(s=>s.payment_method===k));
+ const bought=m?f(C,'purchased_at'):P;
+ const recent=a=>table(['FECHA','PRODUCTO','VENDIÓ','PAGO','PRECIO','GANANCIA'],a.map(s=>[day(s.sold_at),pname(s.product_id),esc(s.seller),ES[s.payment_method],money(s.sale_price),money(s.profit)]));
+ $('tot').innerHTML=cards([['Compras registradas',bought.length],['Inversión acumulada',money(cost(bought))],['Inversión en stock',money(cost(stock)),stock.length+' termos en inventario'],['Ingresos por ventas',money(inc(V)),V.length+' ventas'],['Ganancia bruta',money(sum(V,'profit')),'Ventas menos costo']])+cards([['Ventas en efectivo',money(pay('cash')),'Total cobrado','dark'],['Ventas por transferencia',money(pay('transfer')),'Total cobrado','blue']])+'<h3>Ventas recientes</h3>'+recent(V.slice(0,5));
+ $('stock').innerHTML=cards([['Productos totales',P.length,stock.length+' disponibles o apartados'],['Vendidos',P.length-stock.length,money(cost(stock))+' invertido en stock']]);
+ const q=$('search').value.toLowerCase();
+ $('list').innerHTML=P.filter(p=>(!$('filtro').value||p.status===$('filtro').value)&&[p.name,p.color,p.capacity].join(' ').toLowerCase().includes(q)).map(p=>`<div class="box item">${p.photo_url?`<img loading="lazy" src="${esc(p.photo_url)}" alt="">`:''}<b>${esc(p.name)}</b><small>${esc([p.color,p.capacity].filter(Boolean).join(' · '))}</small><span class="pill ${p.status}">${ES[p.status]}</span><small>Precio de venta</small><b>${money(p.sale_price)}</b><small style="text-align:right">Costo</small><b style="display:block;text-align:right">${money(p.purchase_cost)}</b>${p.status!=='sold'?`<button class="p" data-sell="${p.id}">Registrar venta</button>`:''}<button data-id="${p.id}">Editar</button></div>`).join('');
+ $('com').innerHTML=cards([['Compras vinculadas',C.length],['Inversión acumulada',money(cost(P))],['Inversión en stock',money(cost(stock))]])+'<h3>Historial de compras</h3>'+table(['FECHA','PRODUCTO','COSTO','PROVEEDOR','REGISTRÓ'],C.map(c=>[day(c.purchased_at),pname(c.product_id),money(c.purchase_cost),esc(c.supplier||'—'),esc(c.purchased_by||'No registrado')]));
+ $('ven').innerHTML=cards([['Ventas',S.length,'Registros'],['Ingresos',money(inc(S)),'Total vendido'],['Ganancia',money(sum(S,'profit')),'Ganancia bruta'],['Ticket promedio',money(S.length?inc(S)/S.length:0),'Por venta']])+'<h3>Historial de ventas</h3>'+recent(S);
+ const bal=k=>inc(S.filter(s=>s.payment_method===k))+M.filter(x=>x.payment_method===k).reduce((t,x)=>t+(['expense','withdrawal'].includes(x.movement_type)?-1:1)*x.amount,0);
+ $('bal').innerHTML=cards([['Saldo en efectivo',money(bal('cash')),'','dark'],['Saldo en transferencia',money(bal('transfer')),'','blue']]);
+ $('movs').innerHTML=table(['FECHA','TIPO','DESCRIPCIÓN','DE','CANTIDAD'],M.map(x=>[day(x.movement_date),ES[x.movement_type],esc(x.description),ES[x.payment_method],money(x.amount)]));
 }
+function go(v){view=v;for(const k in NAV)$(k).hidden=k!==v;$('h').textContent=NAV[v][1];$('eye').textContent=NAV[v][2];$('act').textContent=NAV[v][3];$('tabs').innerHTML=Object.entries(NAV).map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===v}">${n[0]}\n${n[1]}</button>`).join('');scrollTo(0,0)}
+async function savePurchase(rows,extra){ok(await db.from('purchases').upsert(rows.map(r=>({product_id:r.id,purchase_cost:r.purchase_cost,...extra})),{onConflict:'product_id'}))}
 function open(p){cur=p;$('name').value=p?.name||'';$('color').value=p?.color||'';$('cap').value=p?.capacity||'';$('cost').value=p?.purchase_cost??'';$('price').value=p?.sale_price??'';$('st').value=p?.status||'available';$('file').value='';$('err').textContent='';$('del').hidden=!p;$('del').textContent='Eliminar';$('dlg').showModal()}
 function sellOpen(p){cur=p;$('sname').textContent=p.name;$('sp').value=+p.sale_price||'';$('pay').value='';$('serr').textContent='';$('sdlg').showModal()}
 async function photo(f){if(!f)return;const n=Date.now()+'.'+(f.type.split('/')[1]||'jpg');ok(await db.storage.from('product-photos').upload(n,f));return db.storage.from('product-photos').getPublicUrl(n).data.publicUrl}
@@ -76,7 +87,7 @@ $('save').onclick=async()=>{
   if(sale&&st!=='sold')ok(await db.from('sales').delete().eq('id',sale.id));
   if(sale&&st==='sold')ok(await db.from('sales').update({purchase_cost:d.purchase_cost,sale_price:d.sale_price}).eq('id',sale.id));
   const row=ok(cur?await db.from('products').update(d).eq('id',cur.id).select().single():await db.from('products').insert(d).select().single());
-  cur=row;$('dlg').close();if(st==='sold'&&!sale)sellOpen(row);
+  cur=row;await savePurchase([row],{});$('dlg').close();if(st==='sold'&&!sale)sellOpen(row);
  }catch(e){$('err').textContent='No se pudo guardar: '+e.message}
  $('save').disabled=false;load();
 };
@@ -86,24 +97,27 @@ $('sell').onclick=async()=>{
  const r=await db.from('sales').insert({product_id:cur.id,seller:$('who').value,payment_method:$('pay').value,purchase_cost:cur.purchase_cost,sale_price:price});
  $('sell').disabled=false;if(r.error)return $('serr').textContent=r.error.message;$('sdlg').close();load();
 };
+$('del').onclick=async()=>{if($('del').textContent==='Eliminar')return $('del').textContent='Toca otra vez para borrar';try{for(const t of ['sales','purchases'])ok(await db.from(t).delete().eq('product_id',cur.id));ok(await db.from('products').delete().eq('id',cur.id));$('dlg').close();load()}catch(e){$('err').textContent=e.message}};
 $('buy').onclick=async()=>{
  const q=+$('cq').value,d={name:$('cn').value.trim(),color:$('cc').value,capacity:$('ck').value,purchase_cost:+$('co').value,sale_price:+$('cp').value};
  if(!d.name||!(q>=1&&q<=100&&Number.isInteger(q))||!(d.purchase_cost>0))return $('cerr').textContent='Pon nombre, cantidad y costo.';
- if($('cd').value)d.created_at=$('cd').value+'T12:00:00';
  $('buy').disabled=true;$('cerr').textContent='Guardando…';
- try{const u=await photo($('cf').files[0]);if(u)d.photo_url=u;ok(await db.from('products').insert(Array(q).fill(d)));for(const i of ['cn','cc','ck','cf','co','cp','cd'])$(i).value='';$('cq').value=1;$('cerr').textContent='Compra registrada.';load()}
+ try{const u=await photo($('cf').files[0]);if(u)d.photo_url=u;const rows=ok(await db.from('products').insert(Array(q).fill(d)).select());
+  await savePurchase(rows,{purchased_by:$('cw').value,supplier:$('cs').value||null,...($('cd').value?{purchased_at:$('cd').value+'T12:00:00'}:{})});
+  for(const i of ['cn','cc','ck','cf','co','cp','cd','cs','cerr'])$(i)[i==='cerr'?'textContent':'value']='';$('cq').value=1;$('cdlg').close();load()}
  catch(e){$('cerr').textContent='No se pudo guardar: '+e.message}
  $('buy').disabled=false;
 };
-$('del').onclick=async()=>{if($('del').textContent==='Eliminar')return $('del').textContent='Toca otra vez para borrar';try{ok(await db.from('sales').delete().eq('product_id',cur.id));ok(await db.from('products').delete().eq('id',cur.id));$('dlg').close();load()}catch(e){$('err').textContent=e.message}};
-$('msave').onclick=async()=>{const a=+$('ma').value,t=$('md').value.trim();if(!(a>0)||!t)return $('merr').textContent='Pon cantidad y descripción.';$('msave').disabled=true;const r=await db.from('cash_movements').insert({movement_type:$('mt').value,payment_method:$('mp').value,amount:a,description:t,registered_by:$('who').value});$('msave').disabled=false;if(r.error)return $('merr').textContent=r.error.message;$('mdlg').close();load()};
-$('mov').onclick=()=>{$('ma').value=$('md').value=$('merr').textContent='';$('mdlg').showModal()};
-$('add').onclick=()=>open(null);$('close').onclick=()=>$('dlg').close();$('mclose').onclick=()=>$('mdlg').close();
-$('sclose').onclick=()=>$('sdlg').close();$('filtro').onchange=$('month').onchange=render;
+$('act').onclick=()=>view==='inv'?open(null):view==='com'?$('cdlg').showModal():load();
+$('close').onclick=()=>$('dlg').close();$('mclose').onclick=()=>$('mdlg').close();$('cclose').onclick=()=>$('cdlg').close();$('sclose').onclick=()=>$('sdlg').close();
+$('filtro').onchange=$('month').onchange=$('search').oninput=render;
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P.find(x=>x.id===(b.dataset.id||b.dataset.sell));b.dataset.sell?sellOpen(p):open(p)};
-$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const b of $('tabs').children){b.setAttribute('aria-pressed',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 try{$('who').value=localStorage.getItem('who')||'Elías'}catch{}
 $('who').onchange=()=>{try{localStorage.setItem('who',$('who').value)}catch{}};
+go('res');
+$('msave').onclick=async()=>{const a=+$('ma').value,t=$('md').value.trim();if(!(a>0)||!t)return $('merr').textContent='Pon cantidad y descripción.';$('msave').disabled=true;const r=await db.from('cash_movements').insert({movement_type:$('mt').value,payment_method:$('mp').value,amount:a,description:t,registered_by:$('who').value});$('msave').disabled=false;if(r.error)return $('merr').textContent=r.error.message;$('mdlg').close();load()};
+$('mov').onclick=()=>{$('ma').value=$('md').value=$('merr').textContent='';$('mdlg').showModal()};
 function start(s){$('login').hidden=!!s;$('app').hidden=!s;if(s){load();if(!on){on=true;db.channel('c').on('postgres_changes',{event:'*',schema:'public'},load).subscribe()}}}
 $('login').onsubmit=async e=>{e.preventDefault();const r=await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});if(r.error)return $('msg').textContent='Correo o contraseña incorrectos.';$('msg').textContent='';start(r.data.session)};
 db.auth.getSession().then(async r=>{let s=r.data.session;const h=new URLSearchParams(location.hash.slice(1));if(!s&&h.get('p')){const x=await db.auth.signInWithPassword({email:h.get('e'),password:h.get('p')});s=x.data.session;if(x.error)$('msg').textContent='El enlace privado no funcionó.'}start(s)});
